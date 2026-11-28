@@ -1,88 +1,179 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cursor</title>
 <style>
-@font-face { font-family: Allo; src: url(fonts/AlloVariable.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face {
+  font-family: Allo;
+  src: url(fonts/AlloVariable.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #000;
+  --fg: #fff;
+  --line: #4a4a4a;
+  --cols: 6;
+  --rows: 6;
+}
+
 * { box-sizing: border-box; margin: 0; }
-html, body { height: 100%; background: #000; color: #fff; }
-body { font: 400 14px/1 Allo, sans-serif; display: flex; flex-direction: column; height: 100svh; }
 
-h1 {
-  font-weight: 400;
-  font-size: min(11vw, 16svh);
-  line-height: 1;
-  text-align: center;
-  white-space: nowrap;
-  padding: 0.12em 0 0.4em;
-  color: #fff;
-  animation: breathe 2.4s ease-in-out infinite alternate;
-}
-body.locked h1 { color: var(--lock); }
+html, body { height: 100%; }
 
-main {
-  flex: 1;
-  min-height: 0;
+body {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  grid-template-rows: repeat(6, 1fr);
-  gap: 1px;
-  background: #4a4a4a;
-  border: 1px solid #4a4a4a;
-}
-@media (max-aspect-ratio: 1/1) {
-  main { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(9, 1fr); }
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: Allo, system-ui, sans-serif;
+  line-height: 1;
 }
 
-main div {
-  background: #000;
-  display: grid;
-  place-items: center;
-  font-size: 2.2vw;
-  white-space: nowrap;
-  text-align: center;
-  line-height: 1;
-  padding: 0 6px;
-}
 @keyframes breathe {
   from { font-variation-settings: "wght" 100, "ROND" 0; }
   to   { font-variation-settings: "wght" 900, "ROND" 100; }
 }
-main div { color: var(--c); animation: breathe 2.4s ease-in-out infinite alternate; }
-@media (max-aspect-ratio: 1/1) { main div { font-size: 3.1vw; } }
-main div:hover { background: #fff; }
-main div.on { background: #000; box-shadow: inset 0 0 2.5vw var(--c), inset 0 0 0.6vw var(--c); }
-main div.rest:hover { background: #000; }
-body.locked main div { cursor: inherit !important; color: var(--lock); }
+
+h1 {
+  padding: 0.12em 0 0.4em;
+  font-size: min(11vw, 16svh);
+  font-weight: 400;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.board {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  width: min(100cqw, 100cqh * var(--cols) / var(--rows));
+  aspect-ratio: var(--cols) / var(--rows);
+  container-type: inline-size;
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+
+button {
+  all: unset;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--c);
+  font-size: 2.1cqi;
+  white-space: nowrap;
+  cursor: var(--cursor);
+}
+
+h1, button { animation: breathe 2.4s ease-in-out infinite alternate; }
+
+button:nth-child(9n+1) { --c: oklch(0.82 0.326 148); }
+button:nth-child(9n+2) { --c: oklch(0.94 0.210 105); }
+button:nth-child(9n+3) { --c: oklch(0.82 0.187 190); }
+button:nth-child(9n+4) { --c: oklch(0.70 0.179 245); }
+button:nth-child(9n+5) { --c: oklch(0.82 0.130 290); }
+button:nth-child(9n+6) { --c: oklch(0.75 0.227 320); }
+button:nth-child(9n+7) { --c: oklch(0.72 0.227 10); }
+button:nth-child(9n+8) { --c: oklch(0.80 0.174 60); }
+button:nth-child(9n+9) { --c: oklch(0.86 0.100 230); }
+
+button:hover { background: var(--fg); }
+button:focus-visible { outline: 2px solid var(--c); outline-offset: -2px; }
+button[aria-pressed="true"] {
+  background: var(--bg);
+  box-shadow: inset 0 0 2.5vw var(--c), inset 0 0 0.6vw var(--c);
+}
+button.released:hover { background: var(--bg); }
+
+body.locked { cursor: var(--cursor); }
+body.locked h1,
+body.locked button { color: var(--lock); }
+body.locked button { cursor: inherit; }
+
+@media (max-aspect-ratio: 1/1) {
+  :root { --cols: 4; --rows: 9; }
+  body { height: auto; }
+  .board { container-type: normal; }
+  .grid { width: 100%; }
+  button { font-size: 3.1cqi; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  h1, button { animation: none; font-variation-settings: "wght" 500, "ROND" 50; }
+}
 </style>
 </head>
 <body>
-<h1 id="title">cursor</h1>
-<main id="kw"></main>
+<h1>cursor</h1>
+<div class="board">
+  <div class="grid">
+    <button style="--cursor: auto">auto</button>
+    <button style="--cursor: default">default</button>
+    <button style="--cursor: none">none</button>
+    <button style="--cursor: context-menu">context-menu</button>
+    <button style="--cursor: help">help</button>
+    <button style="--cursor: pointer">pointer</button>
+    <button style="--cursor: progress">progress</button>
+    <button style="--cursor: wait">wait</button>
+    <button style="--cursor: cell">cell</button>
+    <button style="--cursor: crosshair">crosshair</button>
+    <button style="--cursor: text">text</button>
+    <button style="--cursor: vertical-text">vertical-text</button>
+    <button style="--cursor: alias">alias</button>
+    <button style="--cursor: copy">copy</button>
+    <button style="--cursor: move">move</button>
+    <button style="--cursor: no-drop">no-drop</button>
+    <button style="--cursor: not-allowed">not-allowed</button>
+    <button style="--cursor: grab">grab</button>
+    <button style="--cursor: grabbing">grabbing</button>
+    <button style="--cursor: all-scroll">all-scroll</button>
+    <button style="--cursor: col-resize">col-resize</button>
+    <button style="--cursor: row-resize">row-resize</button>
+    <button style="--cursor: n-resize">n-resize</button>
+    <button style="--cursor: e-resize">e-resize</button>
+    <button style="--cursor: s-resize">s-resize</button>
+    <button style="--cursor: w-resize">w-resize</button>
+    <button style="--cursor: ne-resize">ne-resize</button>
+    <button style="--cursor: nw-resize">nw-resize</button>
+    <button style="--cursor: se-resize">se-resize</button>
+    <button style="--cursor: sw-resize">sw-resize</button>
+    <button style="--cursor: ew-resize">ew-resize</button>
+    <button style="--cursor: ns-resize">ns-resize</button>
+    <button style="--cursor: nesw-resize">nesw-resize</button>
+    <button style="--cursor: nwse-resize">nwse-resize</button>
+    <button style="--cursor: zoom-in">zoom-in</button>
+    <button style="--cursor: zoom-out">zoom-out</button>
+  </div>
+</div>
 <script>
-const KEYWORDS = ["auto","default","none","context-menu","help","pointer","progress","wait","cell","crosshair","text","vertical-text","alias","copy","move","no-drop","not-allowed","grab","grabbing","all-scroll","col-resize","row-resize","n-resize","e-resize","s-resize","w-resize","ne-resize","nw-resize","se-resize","sw-resize","ew-resize","ns-resize","nesw-resize","nwse-resize","zoom-in","zoom-out"];
-const COLORS = ["oklch(0.82 0.326 148)","oklch(0.94 0.210 105)","oklch(0.82 0.187 190)","oklch(0.7 0.179 245)","oklch(0.82 0.130 290)","oklch(0.75 0.227 320)","oklch(0.72 0.227 10)","oklch(0.8 0.174 60)","oklch(0.86 0.100 230)"];
-const grid = document.getElementById("kw");
-const title = document.getElementById("title");
-for (const k of KEYWORDS) {
-  const cell = document.createElement("div");
-  cell.textContent = k;
-  cell.style.cursor = k;
-  cell.style.setProperty("--c", COLORS[grid.children.length % COLORS.length]);
-  cell.addEventListener("click", () => {
-    const wasOn = cell.classList.contains("on");
-    grid.querySelectorAll(".on").forEach(c => c.classList.remove("on"));
-    document.body.classList.toggle("locked", !wasOn);
-    document.body.style.cursor = wasOn ? "" : k;
-    document.body.style.setProperty("--lock", cell.style.getPropertyValue("--c"));
-    title.textContent = wasOn ? "cursor" : k;
-    cell.classList.toggle("on", !wasOn);
-    cell.classList.toggle("rest", wasOn);
+const title = document.querySelector("h1");
+const buttons = document.querySelectorAll("button");
+
+for (const button of buttons) {
+  button.setAttribute("aria-pressed", "false");
+
+  button.addEventListener("click", () => {
+    const pressed = button.getAttribute("aria-pressed") === "true";
+    for (const b of buttons) b.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-pressed", String(!pressed));
+    button.classList.toggle("released", pressed);
+
+    document.body.classList.toggle("locked", !pressed);
+    document.body.style.setProperty("--cursor", button.textContent);
+    document.body.style.setProperty("--lock", getComputedStyle(button).getPropertyValue("--c"));
+    title.textContent = pressed ? "cursor" : button.textContent;
   });
-  cell.addEventListener("mouseleave", () => cell.classList.remove("rest"));
-  grid.append(cell);
+
+  button.addEventListener("mouseleave", () => button.classList.remove("released"));
 }
 </script>
 </body>
