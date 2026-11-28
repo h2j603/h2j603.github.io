@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커서 박물관</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root {
+  --ink: #111;
+  --pad: clamp(20px, 4vw, 56px);
+  --pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M3 29 L6 20 L24 2 L30 8 L12 26 Z' fill='%23ffd23f' stroke='%23111' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M3 29 L6 20 L12 26 Z' fill='%23111'/%3E%3C/svg%3E");
+  --lens: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='13' cy='13' r='9' fill='%23ffffff88' stroke='%23111' stroke-width='3'/%3E%3Cpath d='M20 20 L29 29' stroke='%23111' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+  --hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ctext x='2' y='26' font-size='26'%3E%F0%9F%91%86%3C/text%3E%3C/svg%3E");
+  --dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='%23e63946' stroke-width='3'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23e63946'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  color: var(--ink);
+  background: #f4f1ea;
+  word-break: keep-all;
+  line-height: 1.6;
+}
+code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
+
+.touch-note { display: none; }
+@media (hover: none) {
+  .touch-note { display: block; position: sticky; top: 0; z-index: 9; padding: 12px var(--pad); background: var(--ink); color: #fff; font-size: 14px; }
+}
+
+header.cover {
+  min-height: min(100vh, 1100px); padding: var(--pad);
+  display: grid; align-content: end;
+  cursor: progress;
+}
+header.cover h1 { font-size: clamp(56px, 13vw, 200px); line-height: 1.05; letter-spacing: -.04em; font-weight: 800; }
+header.cover p { margin-top: 24px; font-size: 18px; max-width: 28em; }
+
+section.room {
+  min-height: min(100vh, 1100px); padding: var(--pad);
+  display: grid; grid-template-rows: auto 1fr; gap: 32px; align-content: start;
+}
+.room-head { display: grid; grid-template-columns: auto 1fr; gap: 0 20px; align-items: baseline; }
+.room-head .no { font-size: clamp(40px, 7vw, 96px); font-weight: 800; line-height: 1; }
+.room-head h2 { font-size: clamp(22px, 3vw, 36px); font-weight: 700; }
+.room-head code { grid-column: 2; opacity: .7; }
+
+.kw-grid, .drawn, .typing, .locked, .natives { align-content: start; }
+
+/* 1 키워드 */
+#r1 { background: #fff; }
+.kw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); border-top: 1px solid var(--ink); border-left: 1px solid var(--ink); }
+.kw-grid div { border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); aspect-ratio: 1; padding: 10px; font: 600 14px/1.2 ui-monospace, Menlo, monospace; display: flex; align-items: end; transition: background .15s; }
+.kw-grid div:hover { background: #ffd23f; }
+
+/* 2 방향 */
+#r2 { background: #1d3557; color: #f1faee; }
+.compass { display: grid; grid-template: 1fr 1fr 1fr / 1fr 1fr 1fr; height: clamp(360px, 60vh, 640px); border: 2px solid currentColor; }
+.compass div { display: grid; place-items: center; font: 700 clamp(14px, 2vw, 22px) ui-monospace, Menlo, monospace; opacity: .35; transition: opacity .15s; }
+.compass div:hover { opacity: 1; background: #ffffff14; }
+
+/* 3 직접 그린 커서 */
+#r3 { background: #ffd23f; }
+.drawn { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.drawn .pad { position: relative; height: clamp(240px, 38vh, 420px); background: #fff; border: 2px solid var(--ink); padding: 14px; overflow: hidden; }
+.drawn .pad code { position: relative; z-index: 1; background: #fff; }
+.pad .mark { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #e63946; pointer-events: none; }
+.hot-wrong { cursor: var(--pencil) 0 0, crosshair; }
+.hot-right { cursor: var(--pencil) 3 29, crosshair; }
+.lens-pad  { cursor: var(--lens) 13 13, zoom-in; }
+.hand-pad  { cursor: var(--hand) 12 4, pointer; }
+
+/* 4 숨기기 */
+#r4 { background: #111; color: #f4f1ea; }
+.void { position: relative; height: clamp(360px, 60vh, 640px); border: 2px dashed #f4f1ea55; cursor: none; overflow: hidden; display: grid; place-items: center; font-size: clamp(18px, 3vw, 32px); }
+.ghost { position: absolute; left: 0; top: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 2px solid #f4f1ea; pointer-events: none; opacity: 0; transition: opacity .2s, width .2s, height .2s; mix-blend-mode: difference; background: #f4f1ea; }
+.void:hover .ghost { opacity: 1; }
+
+/* 5 텍스트 커서 */
+#r5 { background: #e9f5db; }
+.typing { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; align-items: start; }
+.typing label { display: grid; gap: 6px; font-weight: 600; }
+.typing input, .typing [contenteditable] { font: 500 28px/1.4 Pretendard, sans-serif; padding: 14px; border: 2px solid var(--ink); background: #fff; outline: none; }
+.caret-red   { caret-color: #e63946; }
+.caret-clear { caret-color: transparent; }
+.caret-block { caret-color: #1d3557; }
+@supports (caret-shape: block) { .caret-block { caret-shape: block; } }
+.vertical { writing-mode: vertical-rl; cursor: vertical-text; height: 300px; }
+
+/* 6 못 누르는 방 */
+#r6 { background: #e63946; color: #fff; }
+.locked { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.locked .cell { display: grid; gap: 12px; align-content: start; }
+.locked button { font: 700 22px Pretendard, sans-serif; padding: 28px 16px; border: 2px solid #fff; background: #fff; color: #e63946; cursor: pointer; }
+.locked button:active { transform: scale(.96); }
+.locked .ghosted { pointer-events: none; }
+.locked button:disabled { cursor: not-allowed; opacity: .55; }
+.counter { font: 600 14px ui-monospace, Menlo, monospace; }
+
+/* 7 HTML 기본 */
+#r7 { background: #f4f1ea; }
+.natives { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.natives > * { border: 2px solid var(--ink); padding: 18px; background: #fff; font-size: 18px; }
+.natives a { color: inherit; }
+.natives textarea { font: inherit; width: 100%; min-height: 80px; resize: both; }
+.natives [draggable] { background: #ffd23f; }
+.natives .tag { display: block; margin-bottom: 8px; font: 600 12px ui-monospace, Menlo, monospace; opacity: .6; }
+
+footer { padding: var(--pad); font-size: 14px; cursor: wait; background: var(--ink); color: #f4f1ea; }
+</style>
+</head>
+<body>
+
+<p class="touch-note">마우스가 있는 컴퓨터에서 열어야 하는 웹</p>
+
+<header class="cover">
+  <h1>커서<br>박물관</h1>
+  <p>일곱 개의 방. 방마다 커서가 다르게 산다.</p>
+</header>
+
+<section class="room" id="r1">
+  <div class="room-head"><span class="no">1</span><h2>키워드 전시장</h2><code>cursor: &lt;keyword&gt;;</code></div>
+  <div class="kw-grid" id="kw"></div>
+</section>
+
+<section class="room" id="r2">
+  <div class="room-head"><span class="no">2</span><h2>방향을 아는 방</h2><code>cursor: nw-resize | n-resize | ne-resize …</code></div>
+  <div class="compass">
+    <div style="cursor:nw-resize">nw</div><div style="cursor:n-resize">n</div><div style="cursor:ne-resize">ne</div>
+    <div style="cursor:w-resize">w</div><div style="cursor:move">move</div><div style="cursor:e-resize">e</div>
+    <div style="cursor:sw-resize">sw</div><div style="cursor:s-resize">s</div><div style="cursor:se-resize">se</div>
+  </div>
+</section>
+
+<section class="room" id="r3">
+  <div class="room-head"><span class="no">3</span><h2>직접 그린 커서</h2><code>cursor: url(pencil.svg) 3 29, crosshair;</code></div>
+  <div class="drawn">
+    <div class="pad hot-wrong"><code>url(pencil.svg) 0 0</code></div>
+    <div class="pad hot-right"><code>url(pencil.svg) 3 29</code></div>
+    <div class="pad lens-pad"><code>url(lens.svg) 13 13, zoom-in</code></div>
+    <div class="pad hand-pad"><code>url(hand.svg) 12 4, pointer</code></div>
+  </div>
+</section>
+
+<section class="room" id="r4">
+  <div class="room-head"><span class="no">4</span><h2>사라진 커서</h2><code>cursor: none;</code></div>
+  <div class="void" id="void">여기선 진짜 커서가 없다<span class="ghost" id="ghost"></span></div>
+</section>
+
+<section class="room" id="r5">
+  <div class="room-head"><span class="no">5</span><h2>글자 사이의 커서</h2><code>caret-color · writing-mode: vertical-rl · cursor: vertical-text</code></div>
+  <div class="typing">
+    <label>caret-color: #e63946<input class="caret-red" value="빨간 막대"></label>
+    <label>caret-color: transparent<input class="caret-clear" value="막대가 없다"></label>
+    <label>caret-shape: block<input class="caret-block" value="네모 막대"></label>
+    <label>vertical-rl<div class="vertical" contenteditable="true">세로로 쓰는 한글</div></label>
+  </div>
+</section>
+
+<section class="room" id="r6">
+  <div class="room-head"><span class="no">6</span><h2>눌리지 않는 버튼</h2><code>pointer-events: none · disabled · inert</code></div>
+  <div class="locked">
+    <div class="cell"><button data-count>눌러진다</button><span class="counter">기준 · <b>0</b></span></div>
+    <div class="cell"><button class="ghosted" data-count>pointer-events: none</button><span class="counter">클릭이 뒤로 샌다 · <b>0</b></span></div>
+    <div class="cell"><button disabled data-count>disabled</button><span class="counter">not-allowed · <b>0</b></span></div>
+    <div class="cell" inert><button data-count>inert</button><span class="counter">선택도 안 된다 · <b>0</b></span></div>
+  </div>
+</section>
+
+<section class="room" id="r7">
+  <div class="room-head"><span class="no">7</span><h2>HTML이 정한 커서</h2><code>/* CSS 없이 브라우저 기본값 */</code></div>
+  <div class="natives">
+    <a href="#r1"><span class="tag">&lt;a href&gt;</span>링크</a>
+    <button><span class="tag">&lt;button&gt;</span>버튼</button>
+    <div><label for="ck"><span class="tag">&lt;label for&gt;</span>라벨을 눌러도</label> <input type="checkbox" id="ck"></div>
+    <details><summary><span class="tag">&lt;summary&gt;</span>펼치기</summary>안쪽</details>
+    <div draggable="true"><span class="tag">draggable="true"</span>끌어 보기</div>
+    <div><span class="tag">&lt;textarea&gt; resize</span><textarea>오른쪽 아래 모서리</textarea></div>
+    <div><span class="tag">&lt;input type="range"&gt;</span><input type="range"></div>
+    <div><span class="tag">&lt;select&gt;</span><select><option>하나</option><option>둘</option></select></div>
+  </div>
+</section>
+
+<footer>cursor: wait; — 다음 주제를 기다리는 중</footer>
+
+<script>
+const KEYWORDS = ["auto","default","none","context-menu","help","pointer","progress","wait","cell","crosshair","text","vertical-text","alias","copy","move","no-drop","not-allowed","grab","grabbing","all-scroll","col-resize","row-resize","n-resize","e-resize","s-resize","w-resize","ne-resize","nw-resize","se-resize","sw-resize","ew-resize","ns-resize","nesw-resize","nwse-resize","zoom-in","zoom-out"];
+const kw = document.getElementById("kw");
+for (const k of KEYWORDS) {
+  const d = document.createElement("div");
+  d.textContent = k;
+  d.style.cursor = k;
+  kw.append(d);
+}
+
+document.querySelectorAll(".drawn .pad").forEach(pad => {
+  pad.addEventListener("click", e => {
+    const r = pad.getBoundingClientRect();
+    const m = document.createElement("span");
+    m.className = "mark";
+    m.style.left = (e.clientX - r.left) + "px";
+    m.style.top = (e.clientY - r.top) + "px";
+    pad.append(m);
+  });
+});
+
+const voidEl = document.getElementById("void"), ghost = document.getElementById("ghost");
+let tx = 0, ty = 0, gx = 0, gy = 0;
+voidEl.addEventListener("pointermove", e => {
+  const r = voidEl.getBoundingClientRect();
+  tx = e.clientX - r.left; ty = e.clientY - r.top;
+});
+voidEl.addEventListener("pointerdown", () => { ghost.style.width = ghost.style.height = "20px"; });
+voidEl.addEventListener("pointerup", () => { ghost.style.width = ghost.style.height = ""; });
+(function follow() {
+  gx += (tx - gx) * 0.08; gy += (ty - gy) * 0.08;
+  ghost.style.transform = `translate(${gx}px, ${gy}px)`;
+  requestAnimationFrame(follow);
+})();
+
+document.querySelectorAll("[data-count]").forEach(b => {
+  b.addEventListener("click", () => {
+    const n = b.parentElement.querySelector(".counter b");
+    n.textContent = +n.textContent + 1;
+  });
+});
+</script>
+</body>
+</html>
