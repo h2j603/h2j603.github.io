@@ -15,9 +15,9 @@ main {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   grid-template-rows: repeat(6, 1fr);
-  gap: 1px;
+  gap: 0.5px;
   background: #fff;
-  border: 1px solid #fff;
+  border: 0.5px solid #fff;
 }
 @media (max-aspect-ratio: 1/1) {
   main { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(9, 1fr); }
@@ -39,7 +39,7 @@ main div {
 }
 main div { color: var(--c); animation: breathe 2.4s ease-in-out infinite alternate; }
 @media (max-aspect-ratio: 1/1) { main div { font-size: 3.1vw; } }
-main div:hover, main div.on { background: #fff; color: #000; }
+main div:hover, main div.on { background: #fff; }
 body.locked main div { cursor: inherit !important; }
 </style>
 </head>
