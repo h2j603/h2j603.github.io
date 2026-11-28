@@ -25,15 +25,16 @@ main {
 
 main div {
   background: #000;
-  padding: 10px;
-  display: flex;
-  align-items: flex-end;
+  display: grid;
+  place-items: center;
+  font-size: 1.8vw;
 }
 @keyframes breathe {
   from { font-variation-settings: "wght" 100, "ROND" 0; }
   to   { font-variation-settings: "wght" 900, "ROND" 100; }
 }
 main div { animation: breathe 2.4s ease-in-out infinite alternate; }
+@media (max-aspect-ratio: 1/1) { main div { font-size: 3vw; } }
 main div:hover, main div.on { background: #fff; color: #000; }
 body.locked main div { cursor: inherit !important; }
 </style>
