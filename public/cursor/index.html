@@ -28,7 +28,8 @@ main div {
   display: flex;
   align-items: flex-end;
 }
-main div:hover { background: #fff; color: #000; }
+main div:hover, main div.on { background: #fff; color: #000; }
+body.locked main div { cursor: inherit !important; }
 </style>
 </head>
 <body>
@@ -40,6 +41,13 @@ for (const k of KEYWORDS) {
   const cell = document.createElement("div");
   cell.textContent = k;
   cell.style.cursor = k;
+  cell.addEventListener("click", () => {
+    const wasOn = cell.classList.contains("on");
+    grid.querySelectorAll(".on").forEach(c => c.classList.remove("on"));
+    document.body.classList.toggle("locked", !wasOn);
+    document.body.style.cursor = wasOn ? "" : k;
+    if (!wasOn) cell.classList.add("on");
+  });
   grid.append(cell);
 }
 </script>
