@@ -33,7 +33,7 @@ main div {
   from { font-variation-settings: "wght" 100, "ROND" 0; }
   to   { font-variation-settings: "wght" 900, "ROND" 100; }
 }
-main div { animation: breathe 2.4s ease-in-out infinite alternate; }
+main div { color: var(--c); animation: breathe 2.4s ease-in-out infinite alternate; }
 @media (max-aspect-ratio: 1/1) { main div { font-size: 3vw; } }
 main div:hover, main div.on { background: #fff; color: #000; }
 body.locked main div { cursor: inherit !important; }
@@ -43,11 +43,13 @@ body.locked main div { cursor: inherit !important; }
 <main id="kw"></main>
 <script>
 const KEYWORDS = ["auto","default","none","context-menu","help","pointer","progress","wait","cell","crosshair","text","vertical-text","alias","copy","move","no-drop","not-allowed","grab","grabbing","all-scroll","col-resize","row-resize","n-resize","e-resize","s-resize","w-resize","ne-resize","nw-resize","se-resize","sw-resize","ew-resize","ns-resize","nesw-resize","nwse-resize","zoom-in","zoom-out"];
+const COLORS = ["oklch(0.82 0.326 148)","oklch(0.94 0.210 105)","oklch(0.82 0.187 190)","oklch(0.7 0.179 245)","oklch(0.82 0.130 290)","oklch(0.75 0.227 320)","oklch(0.72 0.227 10)","oklch(0.8 0.174 60)","oklch(0.86 0.100 230)"];
 const grid = document.getElementById("kw");
 for (const k of KEYWORDS) {
   const cell = document.createElement("div");
   cell.textContent = k;
   cell.style.cursor = k;
+  cell.style.setProperty("--c", COLORS[grid.children.length % COLORS.length]);
   cell.addEventListener("click", () => {
     const wasOn = cell.classList.contains("on");
     grid.querySelectorAll(".on").forEach(c => c.classList.remove("on"));
