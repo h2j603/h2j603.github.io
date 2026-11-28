@@ -40,7 +40,7 @@ main div {
 main div { color: var(--c); animation: breathe 2.4s ease-in-out infinite alternate; }
 @media (max-aspect-ratio: 1/1) { main div { font-size: 3.1vw; } }
 main div:hover, main div.on { background: #fff; }
-body.locked main div { cursor: inherit !important; }
+body.locked main div { cursor: inherit !important; color: var(--lock); }
 </style>
 </head>
 <body>
@@ -59,6 +59,7 @@ for (const k of KEYWORDS) {
     grid.querySelectorAll(".on").forEach(c => c.classList.remove("on"));
     document.body.classList.toggle("locked", !wasOn);
     document.body.style.cursor = wasOn ? "" : k;
+    document.body.style.setProperty("--lock", cell.style.getPropertyValue("--c"));
     if (!wasOn) cell.classList.add("on");
   });
   grid.append(cell);
