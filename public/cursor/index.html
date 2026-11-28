@@ -39,7 +39,8 @@ main div {
 }
 main div { color: var(--c); animation: breathe 2.4s ease-in-out infinite alternate; }
 @media (max-aspect-ratio: 1/1) { main div { font-size: 3.1vw; } }
-main div:hover, main div.on { background: #fff; }
+main div:hover { background: #fff; }
+main div.on { background: #000; box-shadow: inset 0 0 2.5vw var(--c), inset 0 0 0.6vw var(--c); }
 main div.rest:hover { background: #000; }
 body.locked main div { cursor: inherit !important; color: var(--lock); }
 </style>
